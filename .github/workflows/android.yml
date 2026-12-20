@@ -1,0 +1,40 @@
+
+name: Build ALMIR Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.2.2
+
+    steps:
+      - name: Get repository
+        uses: actions/checkout@v4
+
+      - name: Extract ALMIR project
+        run: |
+          unzip -o "ALMIR_SOURCE_BUILD(1).zip" -d source
+          mkdir -p project
+          cp -r source/ALMIR_READY_FOR_GODOT/. project/
+
+      - name: Check Godot project
+        run: |
+          godot --headless --path project --editor --quit
+
+      - name: Prepare Android build
+        run: |
+          mkdir -p project/build
+          godot --headless --path project --install-android-build-template
+
+      - name: Build APK
+        run: |
+          godot --headless --path project --export-debug "Android" project/build/ALMIR.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ALMIR-Android-APK
+          path: project/build/ALMIR.apk
