@@ -1,0 +1,17 @@
+
+name: ALMIR Build Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check ALMIR ZIP
+        run: |
+          ls -la
+          unzip -t "ALMIR_SOURCE_BUILD(1).zip"
